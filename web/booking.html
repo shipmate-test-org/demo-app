@@ -11,15 +11,27 @@
     <button>Xác nhận đặt bàn</button>
   </form>
   <p id="message"></p>
+  <dialog id="confirm">
+    <p id="confirm-text"></p>
+    <button onclick="this.closest('dialog').close()">Đóng</button>
+  </dialog>
   <script>
     document.getElementById('form').onsubmit = async (e) => {
       e.preventDefault()
+      const form = new FormData(e.target)
       const res = await fetch('/api/bookings', {
         method: 'POST',
-        body: JSON.stringify(Object.fromEntries(new FormData(e.target))),
+        body: JSON.stringify(Object.fromEntries(form)),
       })
       const data = await res.json()
-      document.getElementById('message').textContent = res.ok ? 'Đã đặt bàn thành công.' : data.error
+      if (!res.ok) {
+        document.getElementById('message').textContent = data.error
+        return
+      }
+      const time = new Date(form.get('slot')).toLocaleString('vi-VN')
+      document.getElementById('confirm-text').textContent =
+        `Đặt bàn thành công: bàn ${form.get('tableId')}, lúc ${time}.`
+      document.getElementById('confirm').showModal()
     }
   </script>
 </html>

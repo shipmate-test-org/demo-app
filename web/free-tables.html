@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <title>Bàn còn trống</title>
+  <h1>Bàn còn trống theo giờ</h1>
+  <label>Chọn giờ: <input id="slot" type="datetime-local" /></label>
+  <p id="message">Chọn giờ để xem bàn còn trống.</p>
+  <ul id="list"></ul>
+  <script>
+    const list = document.getElementById('list')
+    const message = document.getElementById('message')
+    document.getElementById('slot').onchange = async (e) => {
+      list.innerHTML = ''
+      const res = await fetch('/api/free-tables?slot=' + encodeURIComponent(e.target.value))
+      if (!res.ok) return (message.textContent = 'Không tải được danh sách bàn.')
+      const tables = await res.json()
+      message.textContent = tables.length ? '' : 'Giờ này đã hết bàn.'
+      for (const t of tables) {
+        const item = document.createElement('li')
+        item.textContent = `Bàn ${t.id}: ${t.seats} chỗ`
+        list.appendChild(item)
+      }
+    }
+  </script>
+</html>
